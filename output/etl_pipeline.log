@@ -1,0 +1,138 @@
+2026-08-07 13:58:29 | INFO     | 
+2026-08-07 13:58:29 | INFO     | 🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦
+2026-08-07 13:58:29 | INFO     |   REVOLUT ANALYTICS — ETL PIPELINE
+2026-08-07 13:58:29 | INFO     |   Started: 2026-08-07 13:58:29
+2026-08-07 13:58:29 | INFO     |   Source:  /Users/akashnileemborgohain/Revoult_Project/data
+2026-08-07 13:58:29 | INFO     |   Target:  /Users/akashnileemborgohain/Revoult_Project/output/revolut_analytics.db
+2026-08-07 13:58:29 | INFO     | 🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦🏦
+2026-08-07 13:58:29 | INFO     | 
+2026-08-07 13:58:29 | INFO     | ======================================================================
+2026-08-07 13:58:29 | INFO     | STAGE 1: EXTRACT
+2026-08-07 13:58:29 | INFO     | ======================================================================
+2026-08-07 13:58:29 | INFO     | Reading dim_users.csv ...
+2026-08-07 13:58:29 | INFO     |   ✅ dim_users.csv          →    5,150 rows, 6 cols
+2026-08-07 13:58:29 | INFO     | Reading fact_kyc_attempts.csv ...
+2026-08-07 13:58:29 | INFO     |   ✅ fact_kyc_attempts.csv   →   20,452 rows, 5 cols
+2026-08-07 13:58:29 | INFO     | Reading raw_events.jsonl (line-by-line) ...
+2026-08-07 13:58:29 | INFO     |   ✅ raw_events.jsonl       →   30,725 rows, 7 cols
+2026-08-07 13:58:29 | INFO     | Reading fact_transactions.csv ...
+2026-08-07 13:58:29 | INFO     |   ✅ fact_transactions.csv   →   50,469 rows, 9 cols
+2026-08-07 13:58:29 | INFO     | Reading dim_products.csv ...
+2026-08-07 13:58:29 | INFO     |   ✅ dim_products.csv        →       10 rows, 5 cols
+2026-08-07 13:58:29 | INFO     |   📊 Total rows extracted: 106,806
+2026-08-07 13:58:29 | INFO     | 
+2026-08-07 13:58:29 | INFO     |   ⏱️  Extract completed in 0.3s
+2026-08-07 13:58:29 | INFO     | 
+2026-08-07 13:58:29 | INFO     | ======================================================================
+2026-08-07 13:58:29 | INFO     | STAGE 2: TRANSFORM
+2026-08-07 13:58:29 | INFO     | ======================================================================
+2026-08-07 13:58:29 | INFO     | --------------------------------------------------
+2026-08-07 13:58:29 | INFO     | Transforming: dim_users
+2026-08-07 13:58:29 | INFO     |   🔄 Deduplicated user_id: removed 150 duplicates (kept latest signup_date)
+2026-08-07 13:58:29 | DEBUG    |      Duplicates detected: 150, rows removed: 150
+2026-08-07 13:58:29 | INFO     |   🔄 Filled NULL device_type → 'unknown': 396 rows
+2026-08-07 13:58:29 | INFO     |   ✅ dim_users: 5,150 → 5,000 rows
+2026-08-07 13:58:29 | INFO     | --------------------------------------------------
+2026-08-07 13:58:29 | INFO     | Transforming: fact_kyc_attempts
+2026-08-07 13:58:29 | INFO     |   🔍 Running bot detection (threshold: >50 attempts in 1 hour) ...
+2026-08-07 13:58:29 | INFO     |   🤖 Bot users detected: 99
+2026-08-07 13:58:29 | INFO     |   🤖 Bot attempts flagged: 8,700 / 20,452
+2026-08-07 13:58:29 | INFO     |   ✅ fact_kyc_attempts: 20,452 → 20,452 rows (all attempts, with is_bot flag)
+2026-08-07 13:58:29 | INFO     |   ✅ kyc_latest: 5,000 rows (1 per user, latest attempt)
+2026-08-07 13:58:29 | INFO     | --------------------------------------------------
+2026-08-07 13:58:29 | INFO     | Transforming: raw_events
+2026-08-07 13:58:29 | INFO     |   📊 Events with missing properties: 0 (0.0%)
+2026-08-07 13:58:29 | INFO     |   🔍 Detecting session timeouts (gap > 30 min for same user+event) ...
+2026-08-07 13:58:29 | INFO     |   ⏱️  Session timeouts detected: 9,570
+2026-08-07 13:58:29 | INFO     |   ✅ No out-of-order events detected
+2026-08-07 13:58:29 | INFO     |   ✅ raw_events: 30,725 → 30,725 rows
+2026-08-07 13:58:29 | INFO     | --------------------------------------------------
+2026-08-07 13:58:29 | INFO     | Transforming: fact_transactions
+2026-08-07 13:58:29 | INFO     |   🔄 Filled NULL merchant_category → 'uncategorized': 33,163 rows
+2026-08-07 13:58:29 | INFO     |   🔄 Removed duplicate transaction_ids: 499 rows
+2026-08-07 13:58:29 | INFO     |   📊 Transactions with settlement lag > 0 days: 9,950 (19.9%)
+2026-08-07 13:58:29 | INFO     |   📊 Average settlement lag (when > 0): 2.0 days
+2026-08-07 13:58:29 | INFO     |   📝 Added revenue_recognition_note column (all rows: 'recognized_on_transaction_date')
+2026-08-07 13:58:29 | INFO     |   ✅ fact_transactions: 50,469 → 49,970 rows
+2026-08-07 13:58:29 | INFO     | --------------------------------------------------
+2026-08-07 13:58:29 | INFO     | Transforming: dim_products
+2026-08-07 13:58:29 | INFO     |   📊 Active products: 9, Inactive: 1
+2026-08-07 13:58:29 | INFO     |   ✅ dim_products: 10 rows (passthrough, no issues)
+2026-08-07 13:58:29 | INFO     | --------------------------------------------------
+2026-08-07 13:58:29 | INFO     | TRANSFORM SUMMARY:
+2026-08-07 13:58:29 | INFO     |   users                     →    5,000 rows
+2026-08-07 13:58:29 | INFO     |   kyc                       →   20,452 rows
+2026-08-07 13:58:29 | INFO     |   kyc_latest                →    5,000 rows
+2026-08-07 13:58:29 | INFO     |   events                    →   30,725 rows
+2026-08-07 13:58:29 | INFO     |   transactions              →   49,970 rows
+2026-08-07 13:58:29 | INFO     |   products                  →       10 rows
+2026-08-07 13:58:29 | INFO     | 
+2026-08-07 13:58:29 | INFO     |   ⏱️  Transform completed in 0.4s
+2026-08-07 13:58:29 | INFO     | 
+2026-08-07 13:58:29 | INFO     | ======================================================================
+2026-08-07 13:58:29 | INFO     | STAGE 3: LOAD
+2026-08-07 13:58:29 | INFO     | ======================================================================
+2026-08-07 13:58:30 | INFO     |   Loading dim_users                 →    5,000 rows ...
+2026-08-07 13:58:30 | DEBUG    |     Columns: ['user_id', 'signup_date', 'country', 'acquisition_channel', 'device_type', 'plan_type']
+2026-08-07 13:58:30 | INFO     |   Loading fact_kyc_attempts         →   20,452 rows ...
+2026-08-07 13:58:30 | DEBUG    |     Columns: ['user_id', 'attempt_id', 'attempt_timestamp', 'status', 'failure_reason', 'is_bot']
+2026-08-07 13:58:30 | INFO     |   Loading kyc_latest                →    5,000 rows ...
+2026-08-07 13:58:30 | DEBUG    |     Columns: ['user_id', 'attempt_id', 'attempt_timestamp', 'status', 'failure_reason', 'is_bot']
+2026-08-07 13:58:30 | INFO     |   Loading raw_events                →   30,725 rows ...
+2026-08-07 13:58:30 | DEBUG    |     Columns: ['event_id', 'user_id', 'event_name', 'timestamp', 'properties_json', 'platform', 'session_id', 'has_properties', 'time_gap_minutes', 'is_session_timeout', 'is_out_of_order']
+2026-08-07 13:58:30 | INFO     |   Loading fact_transactions         →   49,970 rows ...
+2026-08-07 13:58:30 | DEBUG    |     Columns: ['transaction_id', 'user_id', 'transaction_date', 'settlement_date', 'type', 'amount', 'currency', 'merchant_category', 'status', 'settlement_lag_days', 'revenue_recognition_note']
+2026-08-07 13:58:30 | INFO     |   Loading dim_products              →       10 rows ...
+2026-08-07 13:58:30 | DEBUG    |     Columns: ['product_id', 'product_name', 'category', 'launch_date', 'is_active']
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   🔍 Verifying loaded tables ...
+2026-08-07 13:58:30 | INFO     |     dim_users                 →    5,000 rows in SQLite ✓
+2026-08-07 13:58:30 | INFO     |     fact_kyc_attempts         →   20,452 rows in SQLite ✓
+2026-08-07 13:58:30 | INFO     |     kyc_latest                →    5,000 rows in SQLite ✓
+2026-08-07 13:58:30 | INFO     |     raw_events                →   30,725 rows in SQLite ✓
+2026-08-07 13:58:30 | INFO     |     fact_transactions         →   49,970 rows in SQLite ✓
+2026-08-07 13:58:30 | INFO     |     dim_products              →       10 rows in SQLite ✓
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   📁 Database: /Users/akashnileemborgohain/Revoult_Project/output/revolut_analytics.db
+2026-08-07 13:58:30 | INFO     |   📊 Total rows loaded: 111,157
+2026-08-07 13:58:30 | INFO     |   ✅ All 6 tables loaded successfully
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   ⏱️  Load completed in 0.7s
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     | ======================================================================
+2026-08-07 13:58:30 | INFO     |   PIPELINE COMPLETE — FINAL SUMMARY
+2026-08-07 13:58:30 | INFO     | ======================================================================
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   ┌──────────────────────────────────────────────────────────────┐
+2026-08-07 13:58:30 | INFO     |   │  STAGE TIMINGS                                              │
+2026-08-07 13:58:30 | INFO     |   ├──────────────────────────────────────────────────────────────┤
+2026-08-07 13:58:30 | INFO     |   │  Extract:       0.3s                                       │
+2026-08-07 13:58:30 | INFO     |   │  Transform:     0.4s                                       │
+2026-08-07 13:58:30 | INFO     |   │  Load:          0.7s                                       │
+2026-08-07 13:58:30 | INFO     |   │  TOTAL:         1.3s                                       │
+2026-08-07 13:58:30 | INFO     |   └──────────────────────────────────────────────────────────────┘
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   ┌──────────────────────────────────────────────────────────────┐
+2026-08-07 13:58:30 | INFO     |   │  TABLE                      │  RAW ROWS  │  CLEAN ROWS      │
+2026-08-07 13:58:30 | INFO     |   ├──────────────────────────────────────────────────────────────┤
+2026-08-07 13:58:30 | INFO     |   │  dim_users                  │    5,150   │    5,000   (-150) │
+2026-08-07 13:58:30 | INFO     |   │  fact_kyc_attempts          │   20,452   │   20,452      (=) │
+2026-08-07 13:58:30 | INFO     |   │  kyc_latest                 │   20,452   │    5,000 (-15,452) │
+2026-08-07 13:58:30 | INFO     |   │  raw_events                 │   30,725   │   30,725      (=) │
+2026-08-07 13:58:30 | INFO     |   │  fact_transactions          │   50,469   │   49,970   (-499) │
+2026-08-07 13:58:30 | INFO     |   │  dim_products               │       10   │       10      (=) │
+2026-08-07 13:58:30 | INFO     |   └──────────────────────────────────────────────────────────────┘
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   CLEANING ACTIONS PERFORMED:
+2026-08-07 13:58:30 | INFO     |     ✅ dim_users:          Deduplicated on user_id (kept latest), filled NULL device_type
+2026-08-07 13:58:30 | INFO     |     ✅ fact_kyc_attempts:   Flagged bot users (is_bot), preserved all attempts
+2026-08-07 13:58:30 | INFO     |     ✅ kyc_latest:          Deduplicated to latest attempt per user
+2026-08-07 13:58:30 | INFO     |     ✅ raw_events:          Parsed timestamps, flagged session timeouts & out-of-order
+2026-08-07 13:58:30 | INFO     |     ✅ fact_transactions:   Filled NULL merchant, removed dupe TXN IDs, computed settlement_lag
+2026-08-07 13:58:30 | INFO     |     ✅ dim_products:        Passthrough (no issues)
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   📁 Database:  /Users/akashnileemborgohain/Revoult_Project/output/revolut_analytics.db
+2026-08-07 13:58:30 | INFO     |   📁 Log file:  /Users/akashnileemborgohain/Revoult_Project/output/etl_pipeline.log
+2026-08-07 13:58:30 | INFO     | 
+2026-08-07 13:58:30 | INFO     |   🎯 Pipeline finished successfully.
+2026-08-07 13:58:30 | INFO     | 

@@ -1,0 +1,11 @@
+product_id,product_name,category,launch_date,is_active
+PROD-001,Vaults,savings,2026-02-01,True
+PROD-002,Crypto Trading,investing,2026-02-01,True
+PROD-003,Stock Trading,investing,2026-03-15,True
+PROD-004,FX Exchange,payments,2026-02-01,True
+PROD-005,Disposable Cards,security,2026-02-01,True
+PROD-006,Budgeting Tool,finance,2026-04-01,True
+PROD-007,Rewards,loyalty,2026-05-10,True
+PROD-008,Lounge Access,lifestyle,2026-02-01,False
+PROD-009,Travel Insurance,insurance,2026-03-01,True
+PROD-010,Metal Card,premium,2026-02-01,True
