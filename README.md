@@ -125,15 +125,7 @@ The `analysis_queries.sql` file contains 5 advanced queries demonstrating:
 | 🔄 **Feature Sequencing** | Heatmap of feature pairs → premium conversion %, country filter |
 | 💰 **Revenue Breakdown** | Stacked area chart by product line, revenue data table, recognition policy note |
 
-### Screenshots
 
-> _Add screenshots to the `/images` folder and uncomment below:_
-
-<!--
-![Executive Summary](images/executive_summary.png)
-![Funnel Explorer](images/funnel_explorer.png)
-![User Journey](images/user_journey.png)
--->
 
 ---
 
