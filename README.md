@@ -64,7 +64,6 @@ python etl_pipeline.py         # → cleans and loads to output/revolut_analytic
 cd dashboard && streamlit run app.py
 ```
 
-Open **http://localhost:8501** in your browser.
 
 ---
 
@@ -94,9 +93,7 @@ revolut-product-analytics/
 │
 ├── dashboard/                # Streamlit dashboard
 │   └── app.py                     # 5-tab interactive dashboard
-│
-└── images/                   # Dashboard screenshots
-    └── ...
+
 ```
 
 ---
